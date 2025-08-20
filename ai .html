@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Task Manager</title>
+   <style>
+      body {
+         background-color: rgb(197, 17, 161);
+         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+         margin: 0;
+         padding: 20px;
+      }
+      .container {
+         background-color: rgb(232, 24, 104);
+         max-width: 600px;
+         margin: 0 auto;
+         padding: 20px;
+         border-radius: 10px;
+         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      }
+      h1 {
+         color: white;
+         text-align: center;
+         margin-top: 0;
+      }
+      #input {
+         width: 100%;
+         padding: 12px;
+         margin-bottom: 10px;
+         border: none;
+         border-radius: 4px;
+         font-size: 16px;
+         box-sizing: border-box;
+      }
+      .addBtn {
+         background-color: rgb(255, 217, 0);
+         color: rgb(41, 41, 41);
+         border: none;
+         padding: 12px 20px;
+         width: 100%;
+         font-size: 16px;
+         border-radius: 4px;
+         cursor: pointer;
+         font-weight: bold;
+         transition: background-color 0.3s;
+      }
+      .addBtn:hover {
+         background-color: rgb(255, 230, 100);
+      }
+      .task-list {
+         margin-top: 20px;
+         padding: 0;
+         list-style: none;
+      }
+      .task-item {
+         background-color: rgba(255, 255, 255, 0.2);
+         padding: 12px;
+         margin-bottom: 8px;
+         border-radius: 4px;
+         color: white;
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+      }
+      .delete-btn {
+         background-color: rgb(255, 60, 60);
+         color: white;
+         border: none;
+         padding: 6px 12px;
+         border-radius: 4px;
+         cursor: pointer;
+      }
+   </style>
+</head>
+<body>
+<div class="container">
+   <h1>Enter your task</h1>
+
+   <div class="block-1">
+       <input id="input" type="text" placeholder="Enter a new task" />
+   </div>
+
+   <div class="block-2">
+      <button class="addBtn">Add task</button>
+   </div>
+
+   <ul class="task-list"></ul>
+</div>
+
+<script>
+   document.addEventListener('DOMContentLoaded', function() {
+      const input = document.getElementById('input');
+      const addBtn = document.querySelector('.addBtn');
+      const taskList = document.querySelector('.task-list');
+      
+      addBtn.addEventListener('click', addTask);
+      input.addEventListener('keypress', function(e) {
+         if (e.key === 'Enter') {
+            addTask();
+         }
+      });
+
+      function addTask() {
+         const taskText = input.value.trim();
+         if (taskText === '') {
+            alert('Please enter a task');
+            return;
+         }
+
+         const taskItem = document.createElement('li');
+         taskItem.className = 'task-item';
+         
+         const taskSpan = document.createElement('span');
+         taskSpan.textContent = taskText;
+         
+         const deleteBtn = document.createElement('button');
+         deleteBtn.className = 'delete-btn';
+         deleteBtn.textContent = 'Delete';
+         deleteBtn.addEventListener('click', function() {
+            taskItem.remove();
+            saveTasks();
+         });
+
+         taskItem.appendChild(taskSpan);
+         taskItem.appendChild(deleteBtn);
+         
+         taskList.appendChild(taskItem);
+         input.value = '';
+         input.focus();
+         
+         saveTasks();
+      }
+
+      function saveTasks() {
+         const tasks = [];
+         document.querySelectorAll('.task-item span').forEach(task => {
+            tasks.push(task.textContent);
+         });
+         localStorage.setItem('tasks', JSON.stringify(tasks));
+      }
+
+      function loadTasks() {
+         const savedTasks = localStorage.getItem('tasks');
+         if (savedTasks) {
+            JSON.parse(savedTasks).forEach(task => {
+               input.value = task;
+               addTask();
+            });
+         }
+      }
+
+      loadTasks();
+   });
+</script>
+</body>
+</html>
